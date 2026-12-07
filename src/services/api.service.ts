@@ -872,4 +872,16 @@ export const ApiService = {
       inBcStatus: (r['inBcStatus'] as import('@/types').ScanSession['inBcStatus']) ?? undefined,
     }));
   },
+
+  /** On-demand re-check of one failed session's inBc flag against live BC data.
+   *  Firestore's doc id is "{companyCode}_{sessionId}", not the bare session id. */
+  async verifySessionHistory(companyCode: string, sessionId: string): Promise<{
+    inBc?: boolean | null;
+    inBcStatus?: import('@/types').ScanSession['inBcStatus'];
+    salesOrderSeries?: string;
+    returnOrderSeries?: string;
+  }> {
+    const res = await apiClient.post(`/session-history/${companyCode}_${sessionId}/verify`);
+    return res.data;
+  },
 };

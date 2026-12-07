@@ -556,9 +556,15 @@
             v-else-if="selectedSession.status === 'failed' && (!selectedSession.inBcStatus || selectedSession.inBcStatus === 'pending')"
             class="retry-wrap ion-padding"
           >
-            <ion-button expand="block" fill="outline" disabled>
-              <ion-spinner name="crescent" slot="start" />
-              Checking with Business Central&hellip;
+            <ion-button
+              expand="block"
+              fill="outline"
+              :disabled="verifyingBc"
+              @click="verifyBcStatus(selectedSession)"
+            >
+              <ion-spinner v-if="verifyingBc" name="crescent" slot="start" />
+              <ion-icon v-else :icon="refreshOutline" slot="start" />
+              {{ verifyingBc ? 'Checking with Business Central…' : 'Check Business Central' }}
             </ion-button>
             <p class="retry-hint">We're confirming whether this order actually reached Business Central before allowing a retry.</p>
           </div>
@@ -947,9 +953,41 @@ function sessionTotal(session: ScanSession): number {
 
 /* ─── Detail modal ─── */
 const selectedSession = ref<ScanSession | null>(null);
+const verifyingBc = ref(false);
 
 function openDetail(session: ScanSession) {
   selectedSession.value = session;
+  if (session.status === 'failed' && session.companyCode && (!session.inBcStatus || session.inBcStatus === 'pending')) {
+    verifyBcStatus(session);
+  }
+}
+
+/** Re-checks a failed session's inBc flag against live BC data (see the retry gating
+ *  in the template below) — nothing else does this automatically: the worker-pool's
+ *  bulk verify-session-history job isn't on a schedule, so a freshly-failed session
+ *  would otherwise sit at inBcStatus 'pending' forever and never show a Retry button. */
+async function verifyBcStatus(session: ScanSession): Promise<void> {
+  if (verifyingBc.value || !session.companyCode) return;
+  verifyingBc.value = true;
+  try {
+    const patch = await ApiService.verifySessionHistory(session.companyCode, session.id);
+    const updated: ScanSession = {
+      ...session,
+      inBc: patch.inBc ?? session.inBc,
+      inBcStatus: patch.inBcStatus ?? session.inBcStatus,
+      salesOrderSeries: patch.salesOrderSeries ?? session.salesOrderSeries,
+      returnOrderSeries: patch.returnOrderSeries ?? session.returnOrderSeries,
+    };
+    const idx = firestoreSessions.value.findIndex((s) => s.id === session.id);
+    firestoreSessions.value = idx !== -1
+      ? firestoreSessions.value.map((s, i) => (i === idx ? updated : s))
+      : [...firestoreSessions.value, updated];
+    if (selectedSession.value?.id === session.id) selectedSession.value = updated;
+  } catch {
+    // best-effort — stays 'pending'; the manual "Check Business Central" button below retries
+  } finally {
+    verifyingBc.value = false;
+  }
 }
 
 /* ─── Fetch BC order number ─── */
