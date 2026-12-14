@@ -174,9 +174,12 @@
           <div class="fail-body">
             <p>Sales submission failed.</p>
             <p class="error-detail">{{ salesError }}</p>
+            <p v-if="salesDuplicateRef" class="error-hint">
+              This reference number is already used on another order — change it and retry.
+            </p>
             <div class="fail-actions">
-              <ion-button size="small" fill="outline" color="danger" @click="confirmSubmit('sales')">
-                Retry
+              <ion-button size="small" fill="outline" :color="salesDuplicateRef ? 'warning' : 'danger'" @click="confirmSubmit('sales')">
+                {{ salesDuplicateRef ? 'Change Reference # & Retry' : 'Retry' }}
               </ion-button>
               <ion-button size="small" fill="clear" color="medium" @click="reportSalesError">
                 <ion-icon :icon="bugOutline" slot="start" />
@@ -308,9 +311,12 @@
           <div class="fail-body">
             <p>Return submission failed.</p>
             <p class="error-detail">{{ returnsError }}</p>
+            <p v-if="returnsDuplicateRef" class="error-hint">
+              This reference number is already used on another order — change it and retry.
+            </p>
             <div class="fail-actions">
-              <ion-button size="small" fill="outline" color="danger" @click="confirmSubmit('returns')">
-                Retry
+              <ion-button size="small" fill="outline" :color="returnsDuplicateRef ? 'warning' : 'danger'" @click="confirmSubmit('returns')">
+                {{ returnsDuplicateRef ? 'Change Reference # & Retry' : 'Retry' }}
               </ion-button>
               <ion-button size="small" fill="clear" color="medium" @click="reportReturnsError">
                 <ion-icon :icon="bugOutline" slot="start" />
@@ -356,6 +362,7 @@
     <remarks-modal
       :is-open="showRemarksModal"
       :type="pendingSubmitType ?? 'sales'"
+      :initial-remarks="pendingSubmitType === 'returns' ? lastReturnsRemarks : lastSalesRemarks"
       @confirm="onRemarksConfirm"
       @cancel="onRemarksCancel"
     />
@@ -437,6 +444,16 @@ function reportReturnsError() {
 
 const showRemarksModal = ref(false);
 const pendingSubmitType = ref<'sales' | 'returns' | null>(null);
+const lastSalesRemarks = ref('');
+const lastReturnsRemarks = ref('');
+
+// BC rejects a submission whose reference number (externalDocumentNumber/No) matches one
+// already on another order — this is the one failure the rep can actually self-serve by
+// just picking a different reference, so it gets its own retry path instead of the
+// generic "Retry" (which would resubmit the exact same duplicate reference and fail again).
+const DUPLICATE_REF_PATTERN = /reference number\b[\s\S]*?\balready exist/i;
+const salesDuplicateRef = computed(() => DUPLICATE_REF_PATTERN.test(salesError.value));
+const returnsDuplicateRef = computed(() => DUPLICATE_REF_PATTERN.test(returnsError.value));
 
 const finalizeLabel = computed(() => {
   if (!anyDone.value && !anyFailed.value) return 'Save as Draft & Go Back';
@@ -464,7 +481,7 @@ function removeLine(line: OrderLine, orderType: 'sales' | 'returns') {
 
 function confirmSubmit(type: 'sales' | 'returns') {
   if (!session.value?.customer) return;
-  if (type === 'sales' && session.value?.noSales) {
+  if (type === 'sales' && session.value?.noSales && !salesDuplicateRef.value) {
     doSubmitSales(session.value.customer.number, '');
     return;
   }
@@ -491,6 +508,7 @@ function onRemarksCancel() {
 
 async function doSubmitSales(customerNumber: string, remarks: string) {
   if (!session.value) return;
+  lastSalesRemarks.value = remarks;
   const isNoSales = session.value.noSales ?? false;
   const payload: SalesOrderPayload = {
     customerNumber,
@@ -513,6 +531,7 @@ async function doSubmitSales(customerNumber: string, remarks: string) {
 
 async function doSubmitReturns(customerNumber: string, remarks: string) {
   if (!session.value) return;
+  lastReturnsRemarks.value = remarks;
   const payload: SalesReturnOrderPayload = {
     customerNumber,
     ...(session.value.postingDate ? { postingDate: session.value.postingDate, orderDate: session.value.postingDate } : {}),
@@ -829,6 +848,14 @@ async function showToast(message: string, color: string) {
   font-size: 12px;
   opacity: 0.8;
   margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+.error-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ion-color-warning-shade);
+  margin: 6px 0 0;
   line-height: 1.4;
 }
 

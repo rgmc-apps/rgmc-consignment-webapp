@@ -56,6 +56,7 @@ import { useTheme } from '@/composables/useTheme';
 const props = defineProps<{
   isOpen: boolean;
   type: 'sales' | 'returns';
+  initialRemarks?: string;
 }>();
 
 const emit = defineEmits<{
@@ -71,8 +72,11 @@ const textareaRef = ref<HTMLTextAreaElement | null>(null);
 
 watch(() => props.isOpen, (open) => {
   if (open) {
-    remarks.value = '';
-    nextTick(() => textareaRef.value?.focus());
+    remarks.value = props.initialRemarks ?? '';
+    nextTick(() => {
+      textareaRef.value?.focus();
+      textareaRef.value?.select();
+    });
   }
 });
 
