@@ -132,7 +132,6 @@ async function pollUntilDone(taskId: string, timeoutMs = 300_000): Promise<{ sta
   const deadline = Date.now() + timeoutMs;
   let consecutiveErrors = 0;
   while (Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, 3_000));
     try {
       const task = await ApiService.pollTask(taskId);
       consecutiveErrors = 0;
@@ -143,6 +142,7 @@ async function pollUntilDone(taskId: string, timeoutMs = 300_000): Promise<{ sta
       // Only give up after 10 consecutive failures (~30 s of silence).
       if (consecutiveErrors >= 10) throw new Error('Order status unavailable — check History or contact IT/MIS.');
     }
+    await new Promise((r) => setTimeout(r, 3_000));
   }
   throw new Error('Order is taking too long — check History or contact IT/MIS.');
 }
