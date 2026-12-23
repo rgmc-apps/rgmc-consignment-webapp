@@ -78,12 +78,16 @@
                   <button
                     class="disc-type-btn"
                     :class="{ 'disc-type-btn--active': line.discountType === 'percent' }"
+                    :aria-pressed="line.discountType === 'percent'"
+                    aria-label="Discount in percent"
                     :disabled="salesStatus === 'done' || salesStatus === 'submitting'"
                     @click="updateDiscount(line, 'sales', 'percent', line.discountValue)"
                   >%</button>
                   <button
                     class="disc-type-btn"
                     :class="{ 'disc-type-btn--active': line.discountType === 'amount' }"
+                    :aria-pressed="line.discountType === 'amount'"
+                    aria-label="Discount in pesos"
                     :disabled="salesStatus === 'done' || salesStatus === 'submitting'"
                     @click="updateDiscount(line, 'sales', 'amount', line.discountValue)"
                   >₱</button>
@@ -93,6 +97,7 @@
                     @change="updateDiscount(line, 'sales', line.discountType, +($event.target as HTMLInputElement).value)"
                     :disabled="salesStatus === 'done' || salesStatus === 'submitting'"
                     class="disc-value-input"
+                    aria-label="Discount value"
                     min="0"
                     step="0.01"
                   />
@@ -104,6 +109,7 @@
               <button
                 v-if="salesStatus !== 'done' && salesStatus !== 'submitting'"
                 class="remove-btn"
+                aria-label="Remove line"
                 @click="removeLine(line, 'sales')"
               >
                 <ion-icon :icon="trashOutline" />
@@ -216,12 +222,16 @@
                   <button
                     class="disc-type-btn"
                     :class="{ 'disc-type-btn--active': line.discountType === 'percent' }"
+                    :aria-pressed="line.discountType === 'percent'"
+                    aria-label="Discount in percent"
                     :disabled="returnsStatus === 'done' || returnsStatus === 'submitting'"
                     @click="updateDiscount(line, 'returns', 'percent', line.discountValue)"
                   >%</button>
                   <button
                     class="disc-type-btn"
                     :class="{ 'disc-type-btn--active': line.discountType === 'amount' }"
+                    :aria-pressed="line.discountType === 'amount'"
+                    aria-label="Discount in pesos"
                     :disabled="returnsStatus === 'done' || returnsStatus === 'submitting'"
                     @click="updateDiscount(line, 'returns', 'amount', line.discountValue)"
                   >₱</button>
@@ -231,6 +241,7 @@
                     @change="updateDiscount(line, 'returns', line.discountType, +($event.target as HTMLInputElement).value)"
                     :disabled="returnsStatus === 'done' || returnsStatus === 'submitting'"
                     class="disc-value-input"
+                    aria-label="Discount value"
                     min="0"
                     step="0.01"
                   />
@@ -242,6 +253,7 @@
               <button
                 v-if="returnsStatus !== 'done' && returnsStatus !== 'submitting'"
                 class="remove-btn"
+                aria-label="Remove line"
                 @click="removeLine(line, 'returns')"
               >
                 <ion-icon :icon="trashOutline" />
@@ -666,7 +678,7 @@ async function showToast(message: string, color: string) {
   background: rgba(var(--ion-color-warning-rgb), 0.1);
   border-bottom: 1px solid var(--app-border);
   font-size: 13px;
-  color: var(--ion-color-warning-shade);
+  color: var(--app-warn-text);
   font-weight: 500;
 }
 .no-sales-notice ion-icon { font-size: 16px; flex-shrink: 0; }
@@ -700,8 +712,8 @@ async function showToast(message: string, color: string) {
 }
 
 .disc-type-btn {
-  height: 24px;
-  min-width: 28px;
+  height: 44px;
+  min-width: 44px;
   padding: 0 6px;
   border: 1px solid var(--app-border);
   border-radius: 5px;
@@ -726,7 +738,7 @@ async function showToast(message: string, color: string) {
 }
 
 .disc-value-input {
-  height: 24px;
+  height: 44px;
   width: 72px;
   padding: 0 6px;
   border: 1px solid var(--app-border);
@@ -766,8 +778,8 @@ async function showToast(message: string, color: string) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 1px solid rgba(var(--ion-color-danger-rgb), 0.35);
   border-radius: 6px;
@@ -804,7 +816,7 @@ async function showToast(message: string, color: string) {
   border-radius: 8px;
   background: rgba(var(--ion-color-warning-rgb), 0.12);
   border: 1px solid rgba(var(--ion-color-warning-rgb), 0.35);
-  color: var(--ion-color-warning-shade);
+  color: var(--app-warn-text);
   font-size: 12px;
   font-weight: 500;
 }
@@ -854,7 +866,7 @@ async function showToast(message: string, color: string) {
 .error-hint {
   font-size: 12px;
   font-weight: 600;
-  color: var(--ion-color-warning-shade);
+  color: var(--app-warn-text);
   margin: 6px 0 0;
   line-height: 1.4;
 }

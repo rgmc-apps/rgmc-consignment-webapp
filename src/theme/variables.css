@@ -82,7 +82,7 @@
   --app-surface: #ffffff;
   --app-surface-alt: #f5f3ee;
   --app-border: #e8dfc8;
-  --app-text-muted: #8c8c8c;
+  --app-text-muted: #686868; /* darkened from #8c8c8c — #8c8c8c was ~3.4:1 on --app-surface, fails WCAG AA 4.5:1 */
   --app-header-bg: #1a1a1a;
   --app-header-color: #ffffff;
   --app-tab-bg: #1a1a1a;
@@ -152,7 +152,7 @@
 
   /* Text */
   --app-fg:         #3a3a3a;
-  --app-text-muted: #909090;
+  --app-text-muted: #6e6e6e; /* darkened from #909090 — was ~3.2:1 on white, fails WCAG AA */
 
   /* Gold → neutral gray */
   --app-gold:        #555555;
@@ -219,7 +219,7 @@
 
   /* Text */
   --app-fg:         #edeae4;
-  --app-text-muted: #7a7a7a;
+  --app-text-muted: #949494; /* lightened from #7a7a7a — was ~3.6:1 on --app-surface, fails WCAG AA */
 
   /* Gold pale — legible on dark bg */
   --app-gold-pale: rgba(160, 115, 32, 0.18);

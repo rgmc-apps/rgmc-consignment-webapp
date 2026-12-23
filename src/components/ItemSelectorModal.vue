@@ -5,7 +5,7 @@
       <ion-header>
         <ion-toolbar>
           <ion-buttons slot="start">
-            <ion-button fill="clear" @click="$emit('close')">
+            <ion-button fill="clear" aria-label="Close" @click="$emit('close')">
               <ion-icon :icon="closeOutline" slot="icon-only" />
             </ion-button>
           </ion-buttons>
@@ -14,12 +14,13 @@
             <ion-button
               v-if="viewMode === 'list'"
               fill="clear"
+              aria-label="Scan barcode"
               @click="openScanner"
               :disabled="!cameraAvailable"
             >
               <ion-icon :icon="barcodeOutline" slot="icon-only" />
             </ion-button>
-            <ion-button v-if="viewMode === 'scanner'" fill="clear" @click="closeScanner">
+            <ion-button v-if="viewMode === 'scanner'" fill="clear" aria-label="Show item list" @click="closeScanner">
               <ion-icon :icon="listOutline" slot="icon-only" />
             </ion-button>
           </ion-buttons>
@@ -117,6 +118,7 @@
                     fill="clear"
                     size="small"
                     class="price-sync-btn"
+                    aria-label="Check for updated price"
                     :disabled="priceCheckState[item.number] === 'loading'"
                     @click="updateItemPrice(item, $event)"
                   >
@@ -136,7 +138,7 @@
           <div v-if="totalPages > 1" class="pagination-bar">
             <ion-button
               fill="clear"
-              size="small"
+              aria-label="Previous page"
               :disabled="currentPage <= 1"
               @click="currentPage--"
             >
@@ -145,7 +147,7 @@
             <span class="pagination-label">{{ currentPage }} / {{ totalPages }}</span>
             <ion-button
               fill="clear"
-              size="small"
+              aria-label="Next page"
               :disabled="currentPage >= totalPages"
               @click="currentPage++"
             >
@@ -158,7 +160,7 @@
             <div class="bc-results-header">
               <ion-icon :icon="cloudDownloadOutline" class="bc-hdr-icon" />
               <span class="bc-hdr-label">Business Central results for "{{ bcSearchedQuery }}"</span>
-              <ion-button fill="clear" size="small" class="bc-hdr-clear" @click="clearBcResults">
+              <ion-button fill="clear" class="bc-hdr-clear" aria-label="Clear Business Central results" @click="clearBcResults">
                 <ion-icon :icon="closeOutline" slot="icon-only" />
               </ion-button>
             </div>
@@ -315,7 +317,7 @@
                   class="manual-input"
                   @keyup.enter="submitManual"
                 />
-                <ion-button size="default" @click="submitManual">
+                <ion-button size="default" aria-label="Search" @click="submitManual">
                   <ion-icon :icon="searchOutline" slot="icon-only" />
                 </ion-button>
               </div>
@@ -982,10 +984,10 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: #fff8e1;
-  border-bottom: 1px solid #ffe082;
+  background: var(--app-warn-bg);
+  border-bottom: 1px solid rgba(var(--ion-color-warning-rgb), 0.35);
   font-size: 13px;
-  color: #555;
+  color: var(--app-warn-text);
 }
 
 /* ── Results label ── */
@@ -1032,10 +1034,10 @@ onUnmounted(() => {
 }
 
 .price-sync-btn {
-  --padding-start: 2px;
-  --padding-end: 2px;
-  height: 28px;
-  min-width: 28px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  height: 44px;
+  min-width: 44px;
 }
 
 .price-sync-icon {
