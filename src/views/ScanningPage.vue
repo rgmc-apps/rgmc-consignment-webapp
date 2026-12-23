@@ -207,7 +207,13 @@
 
         <!-- Price list update / expiry notice -->
         <Transition name="net-notice-fade">
-          <div v-if="hasPriceListAlerts && !isSyncing && isOnline" class="price-list-alert-banner">
+          <div v-if="justSynced && !isSyncing && isOnline" class="price-list-alert-banner">
+            <div class="price-list-alert-row price-list-alert-row--synced">
+              <ion-icon :icon="checkmarkCircleOutline" color="success" class="price-list-synced-icon" />
+              <span>Prices synced</span>
+            </div>
+          </div>
+          <div v-else-if="hasPriceListAlerts && !isSyncing && isOnline" class="price-list-alert-banner">
             <div
               v-for="alert in priceListAlerts"
               :key="alert.type"
@@ -220,7 +226,7 @@
               <span>{{ alert.message }}</span>
             </div>
             <div class="price-list-alert-actions">
-              <ion-button size="small" fill="outline" color="primary" @click="sync">
+              <ion-button size="small" fill="outline" color="primary" @click="syncPriceListNow">
                 <ion-icon :icon="syncOutline" slot="start" />
                 Sync Now
               </ion-button>
@@ -845,6 +851,21 @@ function doTriggerRemoteSync() {
   if (company) triggerRemoteSync(company);
 }
 
+// "Sync Now" on the price-list banner: the post-sync checkPriceLists() re-check
+// (see the isSyncing watcher below) can re-populate the same alert the user just
+// acted on, making the banner look stuck in a loop. Showing a brief "Synced"
+// confirmation in its place — instead of letting the same prompt silently
+// reappear — makes the action feel like it did something, and still lets a
+// genuinely new alert show again once justSynced clears.
+const justSynced = ref(false);
+let justSyncedTimer: ReturnType<typeof setTimeout> | null = null;
+async function syncPriceListNow() {
+  if (justSyncedTimer) clearTimeout(justSyncedTimer);
+  await sync();
+  justSynced.value = true;
+  justSyncedTimer = setTimeout(() => { justSynced.value = false; }, 2500);
+}
+
 function saveDraftAndGoHome() {
   sessionStore.saveAsDraftAndExit();
   router.replace('/app/home');
@@ -995,6 +1016,7 @@ onUnmounted(() => {
   if (syncMsgTimer)      { clearInterval(syncMsgTimer);      syncMsgTimer      = null; }
   if (syncSlowTimer)     { clearTimeout(syncSlowTimer);      syncSlowTimer     = null; }
   if (_confirmPriceTimer){ clearTimeout(_confirmPriceTimer); _confirmPriceTimer = null; }
+  if (justSyncedTimer)   { clearTimeout(justSyncedTimer);    justSyncedTimer   = null; }
 });
 
 const syncMainMsg = computed(() => syncMessages[syncMsgIndex.value].main);
@@ -1720,6 +1742,13 @@ async function showPriceListInfo(code: string) {
 }
 .price-list-alert-row--new-available {
   color: var(--ion-color-primary-shade);
+}
+.price-list-alert-row--synced {
+  color: var(--ion-color-success);
+  font-weight: 600;
+}
+.price-list-synced-icon {
+  animation: icon-pop 0.3s var(--ease-out-quart) both;
 }
 .price-list-alert-row ion-icon {
   flex-shrink: 0;
